@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Tienda from "@/pages/tienda";
+import { Privacidad, Terminos } from "@/pages/legal";
 import Admin from "@/pages/admin/index";
 import LandingPage from "@/pages/landing-page";
 import { ThemeProvider } from "@/lib/site-settings";
@@ -21,6 +22,8 @@ function Router() {
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/tienda" component={Tienda} />
+        <Route path="/privacidad" component={Privacidad} />
+        <Route path="/terminos" component={Terminos} />
         <Route path="/clientes/:slug" component={LandingPage} />
         <Route path="/admin" component={Admin} />
         <Route component={NotFound} />
