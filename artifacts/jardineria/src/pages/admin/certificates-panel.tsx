@@ -86,7 +86,7 @@ function PasswordGate({ onUnlocked }: { onUnlocked: () => void }) {
   );
 }
 
-function CertificateViewer({ cert, onClose }: { cert: Certificate; onClose: () => void }) {
+function CertificateViewer({ cert, onClose, readOnly }: { cert: Certificate; onClose: () => void; readOnly: boolean }) {
   const url = fileUrl(cert.fileUrl);
   const isPdf = cert.fileType === "pdf";
 
@@ -167,12 +167,14 @@ function CertificateViewer({ cert, onClose }: { cert: Certificate; onClose: () =
             </a>
 
             {/* Download */}
-            <a href={url} download={cert.title}>
+            {!readOnly && (
+<a href={url} download={cert.title}>
               <Button size="sm" variant="outline" className="gap-1.5 h-8 text-xs">
                 <Download className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Descargar</span>
               </Button>
             </a>
+)}
 
             {/* Close */}
             <Button size="icon" variant="ghost" className="h-8 w-8 ml-1" onClick={onClose} title="Cerrar (ESC)">
@@ -214,7 +216,7 @@ function CertificateViewer({ cert, onClose }: { cert: Certificate; onClose: () =
                   </div>
                   <div>
                     <p className="font-medium text-foreground">No se puede mostrar este PDF en el navegador.</p>
-                    <p className="text-sm text-muted-foreground mt-1">Puede abrirlo en una nueva pestaña o descargarlo directamente.</p>
+                    <p className="text-sm text-muted-foreground mt-1">{readOnly ? "Puede abrirlo en una nueva pestaña." : "Puede abrirlo en una nueva pestaña o descargarlo directamente."}</p>
                   </div>
                   <div className="flex flex-wrap gap-3 justify-center">
                     <a href={url} target="_blank" rel="noopener noreferrer">
@@ -222,11 +224,13 @@ function CertificateViewer({ cert, onClose }: { cert: Certificate; onClose: () =
                         <ExternalLink className="w-4 h-4" /> Abrir en nueva pestaña
                       </Button>
                     </a>
-                    <a href={url} download={cert.title}>
+                    {!readOnly && (
+<a href={url} download={cert.title}>
                       <Button variant="outline" className="gap-2">
                         <Download className="w-4 h-4" /> Descargar PDF
                       </Button>
                     </a>
+)}
                   </div>
                 </div>
               )}
@@ -276,7 +280,7 @@ function CertificateCard({
 }: {
   cert: Certificate;
   onView: () => void;
-  onDelete: () => void;
+  onDelete?: () => void;
 }) {
   return (
     <Card>
@@ -299,22 +303,26 @@ function CertificateCard({
             <Eye className="w-3.5 h-3.5" />
             Ver
           </Button>
-          <a href={fileUrl(cert.fileUrl)} download className="flex-1">
+          {onDelete && (
+<a href={fileUrl(cert.fileUrl)} download className="flex-1">
             <Button size="sm" variant="outline" className="w-full gap-1.5">
               <Download className="w-3.5 h-3.5" />
               Descargar
             </Button>
           </a>
-          <Button size="icon" variant="ghost" className="text-destructive shrink-0" onClick={onDelete}>
+)}
+          {onDelete && (
+<Button size="icon" variant="ghost" className="text-destructive shrink-0" onClick={onDelete}>
             <Trash2 className="w-4 h-4" />
           </Button>
+)}
         </div>
       </CardContent>
     </Card>
   );
 }
 
-function CertificatesManager() {
+function CertificatesManager({ readOnly }: { readOnly: boolean }) {
   const [certs, setCerts] = useState<Certificate[]>([]);
   const [loading, setLoading] = useState(true);
   const [title, setTitle] = useState("");
@@ -370,16 +378,19 @@ function CertificatesManager() {
             Certificados
           </h1>
           <p className="text-muted-foreground text-sm mt-1">
-            Sube, visualiza y descarga los certificados de la empresa.
+            {readOnly ? "Consulta los certificados de la empresa." : "Sube, visualiza y descarga los certificados de la empresa."}
           </p>
         </div>
-        <Button variant="outline" size="sm" className="gap-2" onClick={handleLock}>
+        {!readOnly && (
+<Button variant="outline" size="sm" className="gap-2" onClick={handleLock}>
           <Lock className="w-4 h-4" />
           Bloquear
         </Button>
+)}
       </div>
 
-      <Card>
+      {!readOnly && (
+<Card>
         <CardHeader>
           <CardTitle className="text-base">Subir nuevo certificado</CardTitle>
         </CardHeader>
@@ -409,6 +420,9 @@ function CertificatesManager() {
           {error && <p className="text-sm text-destructive">{error}</p>}
         </CardContent>
       </Card>
+)}
+
+      {readOnly && error && <p className="text-sm text-destructive">{error}</p>}
 
       {loading ? (
         <div className="py-16 text-center text-muted-foreground">Cargando certificados...</div>
@@ -421,27 +435,27 @@ function CertificatesManager() {
               key={cert.id}
               cert={cert}
               onView={() => setViewing(cert)}
-              onDelete={() => handleDelete(cert.id)}
+              onDelete={readOnly ? undefined : () => handleDelete(cert.id)}
             />
           ))}
         </div>
       )}
 
-      {viewing && <CertificateViewer cert={viewing} onClose={() => setViewing(null)} />}
+      {viewing && <CertificateViewer cert={viewing} onClose={() => setViewing(null)} readOnly={readOnly} />}
     </div>
   );
 }
 
-export default function CertificatesPanel() {
+export default function CertificatesPanel({ readOnly = false }: { readOnly?: boolean }) {
   const [unlocked, setUnlocked] = useState(false);
 
   useEffect(() => {
     setUnlocked(!!getCertToken());
   }, []);
 
-  if (!unlocked) {
+  if (!readOnly && !unlocked) {
     return <PasswordGate onUnlocked={() => setUnlocked(true)} />;
   }
 
-  return <CertificatesManager />;
+  return <CertificatesManager readOnly={readOnly} />;
 }

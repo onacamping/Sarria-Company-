@@ -40,11 +40,14 @@ const navItems: { id: Section; label: string; icon: React.ElementType }[] = [
 ];
 
 interface Props {
+  role: string;
   onLogout: () => void;
 }
 
-export default function Dashboard({ onLogout }: Props) {
-  const [active, setActive] = useState<Section>("settings");
+export default function Dashboard({ role, onLogout }: Props) {
+  const isViewer = role === "viewer";
+  const menu = isViewer ? navItems.filter((n) => n.id === "certificates") : navItems;
+  const [active, setActive] = useState<Section>(isViewer ? "certificates" : "settings");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [styleDirty, setStyleDirty] = useState(false);
 
@@ -85,7 +88,7 @@ export default function Dashboard({ onLogout }: Props) {
           </div>
         </div>
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          {navItems.map((item) => {
+          {menu.map((item) => {
             const Icon = item.icon;
             return (
               <button
@@ -128,7 +131,7 @@ export default function Dashboard({ onLogout }: Props) {
     "promo-codes": <PromoCodesPanel />,
     quotes: <QuotesPanel />,
     testimonials: <TestimonialsPanel />,
-    certificates: <CertificatesPanel />,
+    certificates: <CertificatesPanel readOnly={isViewer} />,
   };
 
   const activeLabel = navItems.find((n) => n.id === active)?.label ?? "";

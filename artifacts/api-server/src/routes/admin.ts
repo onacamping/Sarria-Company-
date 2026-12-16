@@ -26,6 +26,10 @@ const adminTokens = new Set<string>();
 const ADMIN_USERNAME = process.env["ADMIN_USERNAME"] ?? "admin";
 const ADMIN_PASSWORD = process.env["ADMIN_PASSWORD"] ?? "sarria2024";
 
+const viewerTokens = new Set<string>();
+const VIEWER_USERNAME = process.env["VIEWER_USERNAME"];
+const VIEWER_PASSWORD = process.env["VIEWER_PASSWORD"];
+
 const certTokens = new Set<string>();
 const CERTIFICATES_PASSWORD = process.env["CERTIFICATES_PASSWORD"] ?? "sarria2026";
 
@@ -74,25 +78,43 @@ function requireCertAccess(req: Request, res: Response, next: NextFunction): voi
   next();
 }
 
+const bearer = (req: Request) => String(req.headers["authorization"] ?? "").slice(7);
+
+function requireUser(req: Request, res: Response, next: NextFunction): void {
+  if (viewerTokens.has(bearer(req))) { next(); return; }
+  requireAdmin(req, res, next);
+}
+
+function requireCertRead(req: Request, res: Response, next: NextFunction): void {
+  if (viewerTokens.has(bearer(req))) { next(); return; }
+  requireCertAccess(req, res, next);
+}
+
 router.post("/admin/login", (req: Request, res: Response): void => {
   const { username, password } = req.body as { username: string; password: string };
   if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
     const token = randomBytes(32).toString("hex");
     adminTokens.add(token);
     res.json({ token, ok: true });
+  } else if (VIEWER_USERNAME && VIEWER_PASSWORD && username === VIEWER_USERNAME && password === VIEWER_PASSWORD) {
+    const token = randomBytes(32).toString("hex");
+    viewerTokens.add(token);
+    res.json({ token, ok: true });
   } else {
     res.status(401).json({ error: "Credenciales incorrectas" });
   }
 });
 
-router.post("/admin/logout", requireAdmin, (req: Request, res: Response): void => {
+router.post("/admin/logout", requireUser, (req: Request, res: Response): void => {
   const token = (req.headers["authorization"] as string).slice(7);
   adminTokens.delete(token);
+  viewerTokens.delete(token);
   res.json({ ok: true });
 });
 
-router.get("/admin/me", requireAdmin, (_req: Request, res: Response): void => {
-  res.json({ ok: true, username: ADMIN_USERNAME });
+router.get("/admin/me", requireUser, (req: Request, res: Response): void => {
+  const viewer = viewerTokens.has(bearer(req));
+  res.json({ ok: true, username: viewer ? VIEWER_USERNAME : ADMIN_USERNAME, role: viewer ? "viewer" : "admin" });
 });
 
 router.post("/admin/upload", requireAdmin, upload.single("file"), (req: Request, res: Response): void => {
@@ -388,8 +410,8 @@ router.post("/admin/certificates/unlock", requireAdmin, (req: Request, res: Resp
 
 router.get(
   "/admin/certificates",
-  requireAdmin,
-  requireCertAccess,
+  requireUser,
+  requireCertRead,
   async (_req: Request, res: Response): Promise<void> => {
     const certificates = await db.select().from(certificatesTable).orderBy(desc(certificatesTable.createdAt));
     res.json(certificates);

@@ -4,23 +4,26 @@ import Login from "./login";
 import Dashboard from "./dashboard";
 
 export default function AdminPage() {
-  const [authenticated, setAuthenticated] = useState<boolean | null>(null);
+  const [role, setRole] = useState<string | null | undefined>(undefined);
 
-  useEffect(() => {
-    const token = getToken();
-    if (!token) {
-      setAuthenticated(false);
-      return;
-    }
+  function loadRole() {
     adminMe()
-      .then(() => setAuthenticated(true))
+      .then((me) => setRole(me.role))
       .catch(() => {
         clearToken();
-        setAuthenticated(false);
+        setRole(null);
       });
+  }
+
+  useEffect(() => {
+    if (!getToken()) {
+      setRole(null);
+      return;
+    }
+    loadRole();
   }, []);
 
-  if (authenticated === null) {
+  if (role === undefined) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />
@@ -28,9 +31,7 @@ export default function AdminPage() {
     );
   }
 
-  if (!authenticated) {
-    return <Login onLogin={() => setAuthenticated(true)} />;
-  }
+  if (role === null) return <Login onLogin={loadRole} />;
 
-  return <Dashboard onLogout={() => setAuthenticated(false)} />;
+  return <Dashboard role={role} onLogout={() => setRole(null)} />;
 }

@@ -33,7 +33,7 @@ export const adminLogin = (username: string, password: string) =>
   });
 
 export const adminLogout = () => req("/logout", { method: "POST" });
-export const adminMe = () => req<{ ok: boolean; username: string }>("/me");
+export const adminMe = () => req<{ ok: boolean; username: string; role: string }>("/me");
 
 export const getSettings = () =>
   req<Array<{ key: string; value: string; label: string }>>("/settings");
