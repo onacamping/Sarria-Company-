@@ -29,7 +29,7 @@ const ADMIN_PASSWORD = process.env["ADMIN_PASSWORD"] ?? "sarria2024";
 const certTokens = new Set<string>();
 const CERTIFICATES_PASSWORD = process.env["CERTIFICATES_PASSWORD"] ?? "sarria2026";
 
-const uploadsDir = path.join(process.cwd(), "uploads");
+const uploadsDir = (existsSync("/home/u211298421/sarria-uploads") ? "/home/u211298421/sarria-uploads" : path.join(process.cwd(), "uploads"));
 if (!existsSync(uploadsDir)) mkdirSync(uploadsDir, { recursive: true });
 
 const storage = multer.diskStorage({

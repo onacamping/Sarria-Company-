@@ -6,7 +6,7 @@ import { mkdirSync, existsSync } from "fs";
 import router from "./routes";
 import { logger } from "./lib/logger";
 
-const uploadsPath = path.join(process.cwd(), "uploads");
+const uploadsPath = (existsSync("/home/u211298421/sarria-uploads") ? "/home/u211298421/sarria-uploads" : path.join(process.cwd(), "uploads"));
 if (!existsSync(uploadsPath)) mkdirSync(uploadsPath, { recursive: true });
 
 const app: Express = express();
