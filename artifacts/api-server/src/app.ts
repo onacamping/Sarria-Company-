@@ -31,4 +31,12 @@ app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use("/api/uploads", express.static(uploadsPath));
 app.use("/api", router);
 
+// Pagina web: Node la entrega si el dominio completo apunta a la app
+const webPath = path.join(process.cwd(), "artifacts/jardineria/dist/public");
+app.use(express.static(webPath));
+app.use((req, res, next) => {
+  if (req.method !== "GET" || req.path.startsWith("/api")) return next();
+  res.sendFile(path.join(webPath, "index.html"));
+});
+
 export default app;
