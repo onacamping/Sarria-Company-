@@ -45,17 +45,39 @@ function applySettingsToRoot(data: SiteSettings) {
   }
 }
 
+const CACHE_KEY = "sarria_settings_cache";
+
+function readCache(): SiteSettings | null {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    return raw ? (JSON.parse(raw) as SiteSettings) : null;
+  } catch {
+    return null;
+  }
+}
+
+function initialSettings(): SiteSettings {
+  const cached = readCache();
+  if (cached) applySettingsToRoot(cached);
+  return cached ?? {};
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [settings, setSettings] = useState<SiteSettings>({});
+  const [settings, setSettings] = useState<SiteSettings>(initialSettings);
+  const [ready, setReady] = useState<boolean>(() => readCache() !== null);
 
   useEffect(() => {
+    const timer = setTimeout(() => setReady(true), 4000);
     fetch(`${base()}/api/settings`)
       .then((r) => r.json())
       .then((data: SiteSettings) => {
         setSettings(data);
         applySettingsToRoot(data);
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch {}
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setReady(true));
+    return () => clearTimeout(timer);
   }, []);
 
   // Allows the admin "Editor Visual" (running in an iframe preview) to push
@@ -74,6 +96,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
   }, [settings]);
+
+  if (!ready) return <div className="min-h-screen bg-white" />;
 
   return (
     <SettingsContext.Provider value={settings}>
