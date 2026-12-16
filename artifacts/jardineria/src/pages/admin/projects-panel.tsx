@@ -144,18 +144,18 @@ export default function ProjectsPanel() {
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label>Nombre del proyecto *</Label>
+              <Label>Nombre del proyecto</Label>
               <Input value={form.title} onChange={f("title")} placeholder="Ej: Conjunto Los Pinos" />
             </div>
             <div className="space-y-1.5">
-              <Label>Categoría *</Label>
+              <Label>Categoría</Label>
               <select className="w-full border border-input rounded-md px-3 py-2 text-sm bg-background" value={form.category} onChange={f("category")}>
                 <option value="">Seleccionar...</option>
                 {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label>Ubicación *</Label>
+              <Label>Ubicación</Label>
               <Input value={form.location} onChange={f("location")} placeholder="Ej: Chía, Cundinamarca" />
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -169,7 +169,7 @@ export default function ProjectsPanel() {
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label>Descripción *</Label>
+              <Label>Descripción</Label>
               <Textarea value={form.description} onChange={f("description")} rows={3} placeholder="Describe el trabajo realizado..." />
             </div>
             <div className="space-y-1.5">
@@ -193,7 +193,7 @@ export default function ProjectsPanel() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancelar</Button>
-            <Button onClick={handleSave} disabled={saving || !form.title || !form.category || !form.location}>
+            <Button onClick={handleSave} disabled={saving}>
               {saving ? "Guardando..." : editing ? "Guardar cambios" : "Crear proyecto"}
             </Button>
           </DialogFooter>
