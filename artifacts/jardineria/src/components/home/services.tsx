@@ -5,6 +5,7 @@ import {
   Droplets, Wind, Sun, Flower, Mountain, Layers
 } from "lucide-react";
 import SectionHeading from "./section-heading";
+import ServiceMedia, { hasMedia } from "@/components/service-media";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 
 interface Service {
@@ -12,6 +13,7 @@ interface Service {
   title: string;
   description: string;
   iconName: string;
+  mediaUrl?: string;
 }
 
 const ICON_MAP: Record<string, React.ReactNode> = {
@@ -69,10 +71,11 @@ export default function Services() {
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: index * 0.1 }}
             >
-              <Card className="h-full border-border/50 shadow-sm hover:shadow-md transition-shadow duration-300 bg-white">
+              <Card className="h-full overflow-hidden border-border/50 shadow-sm hover:shadow-md transition-shadow duration-300 bg-white">
+                <ServiceMedia url={service.mediaUrl} title={service.title} />
                 <CardHeader>
                   <div className="flex items-center gap-4">
-                    <div className="p-3 bg-primary/5 inline-flex rounded-lg w-fit flex-shrink-0">
+                    <div className={hasMedia(service.mediaUrl) ? "hidden" : "p-3 bg-primary/5 inline-flex rounded-lg w-fit flex-shrink-0"}>
                       {ICON_MAP[service.iconName] ?? ICON_MAP["Leaf"]}
                     </div>
                     <CardTitle className="text-xl">{service.title}</CardTitle>

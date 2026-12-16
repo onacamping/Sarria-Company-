@@ -5,6 +5,7 @@ export const servicesTable = pgTable("services", {
   title: text("title").notNull(),
   description: text("description").notNull(),
   iconName: text("icon_name").notNull().default("Leaf"),
+  mediaUrl: text("media_url").notNull().default(""),
   active: boolean("active").notNull().default(true),
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: timestamp("created_at").defaultNow().notNull(),

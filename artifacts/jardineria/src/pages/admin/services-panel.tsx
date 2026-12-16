@@ -6,6 +6,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { Plus, Pencil, Trash2, X, Check, GripVertical } from "lucide-react";
+import ImageUpload from "@/components/admin/image-upload";
+import ServiceMedia, { hasMedia } from "@/components/service-media";
 
 const base = () => (import.meta.env.BASE_URL ?? "/").replace(/\/$/, "");
 
@@ -16,15 +18,10 @@ interface Service {
   iconName: string;
   active: boolean;
   sortOrder: number;
+  mediaUrl?: string;
 }
 
-const ICONS = [
-  "Leaf","Trees","Sprout","Scissors","Bug","Lightbulb",
-  "Droplets","Wind","Sun","Flower","Mountain","Layers",
-  "Wrench","Shield","Star","Zap",
-];
-
-const EMPTY = { title: "", description: "", icon_name: "Leaf", active: true, sort_order: 0 };
+const EMPTY = { title: "", description: "", icon_name: "Leaf", media_url: "", active: true, sort_order: 0 };
 
 async function apiSvc(method: string, path: string, body?: unknown) {
   const res = await fetch(`${base()}/api/admin${path}`, {
@@ -58,14 +55,13 @@ function FormCard({ form, setF, handleSave, cancelEdit, saving, editId }: FormCa
             <Input value={form.title} onChange={(e) => setF("title")(e.target.value)} placeholder="Ej: Mantenimiento de Zonas Verdes" />
           </div>
           <div className="space-y-1.5">
-            <Label>Ícono</Label>
-            <select
-              className="w-full border border-input rounded-md px-3 py-2 text-sm bg-background"
-              value={form.icon_name}
-              onChange={(e) => setF("icon_name")(e.target.value)}
-            >
-              {ICONS.map((icon) => <option key={icon} value={icon}>{icon}</option>)}
-            </select>
+            <Label>Foto o video</Label>
+            <Input value={form.media_url} onChange={(e) => setF("media_url")(e.target.value)} placeholder="Pega un enlace o sube un archivo" />
+            <div className="flex gap-2">
+              <ImageUpload onUploaded={(url) => setF("media_url")(url)} />
+              {form.media_url && <Button type="button" variant="ghost" size="sm" onClick={() => setF("media_url")("")}>Quitar</Button>}
+            </div>
+            <ServiceMedia url={form.media_url} title={form.title} />
           </div>
         </div>
         <div className="space-y-1.5">
@@ -116,7 +112,7 @@ export default function ServicesPanel() {
 
   function startEdit(s: Service) {
     setEditId(s.id);
-    setForm({ title: s.title, description: s.description, icon_name: s.iconName, active: s.active, sort_order: s.sortOrder });
+    setForm({ title: s.title, description: s.description, icon_name: s.iconName, media_url: s.mediaUrl ?? "", active: s.active, sort_order: s.sortOrder });
     setAdding(false);
   }
 
@@ -126,7 +122,7 @@ export default function ServicesPanel() {
     if (!form.title.trim()) { alert("El título es requerido"); return; }
     setSaving(true);
     try {
-      const payload = { title: form.title, description: form.description, iconName: form.icon_name, active: form.active, sortOrder: form.sort_order };
+      const payload = { title: form.title, description: form.description, iconName: form.icon_name, mediaUrl: form.media_url.trim(), active: form.active, sortOrder: form.sort_order };
       if (editId != null) { await apiSvc("PUT", `/services/${editId}`, payload); }
       else { await apiSvc("POST", "/services", payload); }
       cancelEdit();
@@ -181,7 +177,7 @@ export default function ServicesPanel() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="font-semibold text-sm">{s.title}</span>
-                      <span className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded text-muted-foreground">{s.iconName}</span>
+                      <span className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded text-muted-foreground">{hasMedia(s.mediaUrl) ? "Foto/video" : s.iconName}</span>
                       {!s.active && <span className="text-xs bg-muted text-muted-foreground px-1.5 py-0.5 rounded">Oculto</span>}
                     </div>
                     <p className="text-sm text-muted-foreground line-clamp-2">{s.description}</p>

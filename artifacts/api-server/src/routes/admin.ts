@@ -279,7 +279,7 @@ router.get("/admin/services", requireAdmin, async (_req: Request, res: Response)
 router.post("/admin/services", requireAdmin, async (req: Request, res: Response): Promise<void> => {
   const d = req.body as any;
   const [svc] = await db.insert(servicesTable).values({
-    title: d.title, description: d.description, iconName: d.iconName ?? "Leaf",
+    title: d.title, description: d.description, iconName: d.iconName ?? "Leaf", mediaUrl: d.mediaUrl ?? "",
     active: d.active ?? true, sortOrder: Number(d.sortOrder) || 0,
   }).returning();
   res.json(svc);
@@ -289,7 +289,7 @@ router.put("/admin/services/:id", requireAdmin, async (req: Request, res: Respon
   const id = Number(req.params["id"]);
   const d = req.body as any;
   const [svc] = await db.update(servicesTable).set({
-    title: d.title, description: d.description, iconName: d.iconName ?? "Leaf",
+    title: d.title, description: d.description, iconName: d.iconName ?? "Leaf", mediaUrl: d.mediaUrl ?? "",
     active: d.active ?? true, sortOrder: Number(d.sortOrder) || 0,
   }).where(eq(servicesTable.id, id)).returning();
   res.json(svc);
